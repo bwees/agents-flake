@@ -8,6 +8,7 @@ let
   agentsLib = import ../lib { inherit lib; };
 
   cfg = config.programs.agents;
+  inherit (cfg.providers) claude;
 
   location = lib.types.path;
   locationDescription = "A path in the Nix store (a path inside a flake or a flake input) is linked from the store. Any other absolute path is linked live, so edits apply without a rebuild.";
@@ -23,10 +24,15 @@ let
     builtins.toJSON {
       skillTargets = lib.unique (lib.mapAttrsToList (_: provider: provider.skillsTarget) enabledProviders);
 
-      instructions = lib.mapAttrsToList (_: provider: {
-        target = provider.instructionsTarget;
-        source = toString provider.instructions;
-      }) (lib.filterAttrs (_: provider: provider.instructions != null) enabledProviders);
+      files =
+        lib.mapAttrsToList (_: provider: {
+          target = provider.instructionsTarget;
+          source = toString provider.instructions;
+        }) (lib.filterAttrs (_: provider: provider.instructions != null) enabledProviders)
+        ++ lib.optional (claude.enable && claude.settings != null) {
+          target = ".claude/settings.json";
+          source = toString claude.settings;
+        };
 
       storeSkills = lib.mapAttrsToList (id: entry: {
         inherit id;
@@ -55,7 +61,11 @@ let
 
   mkProvider =
     name:
-    { instructionsTarget, skillsTarget }:
+    {
+      instructionsTarget,
+      skillsTarget,
+      extraOptions ? { },
+    }:
     lib.mkOption {
       default = { };
       description = "${name} settings.";
@@ -78,7 +88,8 @@ let
             default = skillsTarget;
             description = "Directory ${name} reads skills from, relative to the user's home unless absolute.";
           };
-        };
+        }
+        // extraOptions;
       };
     };
 in
@@ -103,6 +114,11 @@ in
       claude = mkProvider "Claude Code" {
         instructionsTarget = ".claude/CLAUDE.md";
         skillsTarget = ".claude/skills";
+        extraOptions.settings = lib.mkOption {
+          type = lib.types.nullOr location;
+          default = null;
+          description = "Claude Code settings file, linked to ~/.claude/settings.json. ${locationDescription}";
+        };
       };
       codex = mkProvider "Codex" {
         instructionsTarget = ".codex/AGENTS.md";
