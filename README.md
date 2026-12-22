@@ -56,7 +56,7 @@ On nix-darwin, the links go to `system.primaryUser`. On NixOS, set `programs.age
 
 ## Live and store paths
 
-`instructions`, `providers.<name>.instructions`, and `skills.inputs.<name>.path` all take a path. The location of the path sets the behavior:
+`instructions`, `providers.<name>.instructions`, `providers.claude.settings`, and `skills.inputs.<name>.path` all take a path. The location of the path sets the behavior:
 
 | Path | Example | Behavior |
 | --- | --- | --- |
@@ -85,6 +85,7 @@ Each enabled provider gets the instructions link and the skill links. Providers 
 | `providers.<name>.instructions` | `instructions` | Instructions file for this provider only. `null` links none. |
 | `providers.<name>.instructionsTarget` | see above | Instructions link path, relative to home unless absolute. |
 | `providers.<name>.skillsTarget` | see above | Skills directory, relative to home unless absolute. |
+| `providers.claude.settings` | `null` | Claude Code settings file, linked to `~/.claude/settings.json`. `null` links none. |
 | `skills.inputs.<name>.path` | required | Skill root. |
 | `skills.inputs.<name>.subdir` | `""` | Subdirectory of `path` to scan. |
 | `skills.inputs.<name>.allow` | `null` | `null` or `true` takes every skill; `false` takes none; a list takes only those ids. |
@@ -98,7 +99,7 @@ Each enabled provider gets the instructions link and the skill links. Providers 
 - Hidden directories, `node_modules`, and `*.backup` are skipped.
 - Duplicate skill ids fail, with the inputs that have them.
 - Unknown ids in `allow` or `exclude` fail, with the input name.
-- A missing instructions file or skill root fails.
+- A missing instructions file, settings file or skill root fails.
 - Links are recorded in `~/.local/state/agents/links`. A link that leaves the config is removed on the next activation.
 - A real file or directory at a link path is removed, not backed up.
 

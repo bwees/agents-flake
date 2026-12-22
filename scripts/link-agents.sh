@@ -103,9 +103,9 @@ fi
 
 : >"$links"
 while IFS=$'\t' read -r target source; do
-  [ -e "$source" ] || fail "instructions file does not exist: $source"
+  [ -e "$source" ] || fail "file for $target does not exist: $source"
   printf '%s\t%s\n' "$(resolve "$target")" "$source" >>"$links"
-done < <(jq -r '.instructions[] | [.target, .source] | @tsv' "$config")
+done < <(jq -r '.files[]| [.target, .source] | @tsv' "$config")
 
 while IFS= read -r target; do
   while IFS=$'\t' read -r _input id path; do
